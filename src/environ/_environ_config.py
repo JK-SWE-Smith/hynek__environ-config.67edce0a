@@ -269,7 +269,6 @@ def _default_getter(environ, metadata, prefix, name):
     This default lookup implementation simply gets values from *environ*.
     """
     ce = metadata[CNF_KEY]
-    var = ce.name if ce.name is not None else "_".join((*prefix, name)).upper()
     log.debug("looking for env var '%s'.", var)
     try:
         return environ[var]
