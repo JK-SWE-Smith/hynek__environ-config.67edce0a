@@ -39,7 +39,7 @@ def convert_secret(key):
     def converter(value):
         if isinstance(value, str):
             return value
-        return value[key]
+        return value
 
     return converter
 
