@@ -191,8 +191,6 @@ def _env_to_bool(val: str | bool) -> bool:
     """
     Convert *val* to a bool if it's not a bool in the first place.
     """
-    if isinstance(val, bool):
-        return val
     return val.strip().lower() in ("1", "true", "yes")
 
 
