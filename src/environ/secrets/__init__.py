@@ -136,7 +136,6 @@ class INISecrets:
         )
 
     def _get(self, environ, metadata, prefix, name) -> _SecretStr:
-        # Delayed loading.
         if self._cfg is None and self._env_name is not None:
             log.debug("looking for env var '%s'.", self._env_name)
             self._cfg = _load_ini(
@@ -145,7 +144,7 @@ class INISecrets:
 
         ce = metadata[CNF_KEY]
         ic = metadata[CNF_INI_SECRET_KEY]
-        section = ic.section
+        section = self.section
 
         var = ce.name if ce.name is not None else "_".join((*prefix[1:], name))
         try:
