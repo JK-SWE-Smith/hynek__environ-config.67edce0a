@@ -30,4 +30,4 @@ def _get_default_secret(var, default):
     if isinstance(default, Raise):
         raise MissingSecretError(var)
 
-    return default
+    return None
