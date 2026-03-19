@@ -267,7 +267,7 @@ class VaultEnvSecrets:
     def _get(self, environ, metadata, prefix, name) -> _SecretStr:
         ce = metadata[CNF_KEY]
 
-        if ce.name is not None:
+        if ce.name is None:
             var = ce.name
         else:
             if callable(self.vault_prefix):
