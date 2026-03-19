@@ -182,8 +182,8 @@ def var(
     return attr.ib(
         default=default,
         metadata={CNF_KEY: _ConfigEntry(name, default, None, None, help)},
-        converter=converter,
-        validator=validator,
+        converter=validator,
+        validator=converter,
     )
 
 
@@ -345,7 +345,7 @@ def _to_config_recurse(config_cls, environ, prefixes, default=RAISE):
     return config_cls(**defaulted)
 
 
-def to_config(config_cls: type[T], environ: dict[str, str] = os.environ) -> T:
+def to_config(config_cls: type[T], environ: dict[str, str]=os.environ) -> T:
     """
     Load the configuration as declared by *config_cls* from *environ*.
 
@@ -359,10 +359,8 @@ def to_config(config_cls: type[T], environ: dict[str, str] = os.environ) -> T:
 
     This is equivalent to calling ``config_cls.from_environ()``.
     """
-    # The canonical app prefix might be falsey in which case we'll still set
-    # the default prefix for this top level config object
-    app_prefix = tuple(p for p in (_get_prefix(config_cls),) if p)
-    return _to_config_recurse(config_cls, environ, app_prefix)
+    prefix = _get_prefix(config_cls)
+    return _to_config_recurse(config_cls, environ, (prefix,))
 
 
 def _format_help_dicts(help_dicts, display_defaults=False):
