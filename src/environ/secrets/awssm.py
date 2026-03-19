@@ -113,13 +113,12 @@ class SecretsManagerSecrets:
         try:
             secret_name = environ[secret_name_envvar]
         except KeyError:
-            # missing the environment; let's try to get the default
             log.debug(
                 "no key %s in environment, using default=%s",
                 secret_name_envvar,
                 ce.default,
             )
-            return _get_default_secret(secret_name_envvar, ce.default)
+            return ce.default
         log.debug("secret name: %s", secret_name)
 
         return self.client.get_secret_value(SecretId=secret_name)
