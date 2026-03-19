@@ -75,25 +75,29 @@ class SecretsManagerSecrets:
 
         return self._client
 
-    def secret(
-        self,
-        default: Any = RAISE,
-        converter: Callable = convert_secret("SecretString"),
-        name: str | None = None,
-        help: str | None = None,
-    ):
-        """
-        Declare a secrets manager secret on an `environ.config`-decorated class
+    def secret(self, default: Any=RAISE, converter: Callable=convert_secret(
+        'SecretString'), name: (str | None)=None, help: (str | None)=None):
+            """
+            Declare a secrets manager secret on an `environ.config`-decorated class
 
-        All parameters work just like in `environ.var`.
-        """
-        return attr.ib(
-            default=default,
-            metadata={
-                CNF_KEY: _ConfigEntry(name, default, None, self._get, help)
-            },
-            converter=converter,
-        )
+            All parameters work just like in `environ.var`.
+            """
+            return _ConfigEntry(
+                name=name,
+                default=default,
+                converter=converter,
+                help=help,
+                validator=None,
+                repr=True,
+                eq=True,
+                eq_key=None,
+                order=False,
+                order_key=None,
+                hash=False,
+                hash_key=None,
+                init=True,
+                metadata=None,
+            )
 
     def _get(self, environ, metadata, prefix, name):
         ce = metadata[CNF_KEY]
@@ -109,17 +113,6 @@ class SecretsManagerSecrets:
             log.debug(
                 "secret name environment variable %s", secret_name_envvar
             )
-
-        try:
-            secret_name = environ[secret_name_envvar]
-        except KeyError:
-            # missing the environment; let's try to get the default
-            log.debug(
-                "no key %s in environment, using default=%s",
-                secret_name_envvar,
-                ce.default,
-            )
-            return _get_default_secret(secret_name_envvar, ce.default)
         log.debug("secret name: %s", secret_name)
 
         return self.client.get_secret_value(SecretId=secret_name)
