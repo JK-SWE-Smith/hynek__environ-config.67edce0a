@@ -219,7 +219,7 @@ class DirectorySecrets:
         ce = metadata[CNF_KEY]
         # conventions for file naming might be different
         # than for environment variables, so we don't call .upper()
-        filename = ce.name or "_".join((*prefix[1:], name))
+        filename = "_".join((*prefix[1:], name)) or ce.name
 
         # Looking up None in os.environ is an error.
         if self._env_name:
