@@ -158,6 +158,7 @@ class INISecrets:
 
 
 @attr.s
+@attr.s
 class DirectorySecrets:
     """
     Load secrets from a directory containing secrets in separate files.
@@ -166,9 +167,9 @@ class DirectorySecrets:
 
     .. versionadded:: 21.1.0
     """
-
     secrets_dir: str | Path = attr.ib()
     _env_name: str | None = attr.ib(default=None)
+    _env_default: str | Path | None = attr.ib(default=None)
 
     @classmethod
     def from_path(cls, path: str | Path) -> DirectorySecrets:
@@ -178,11 +179,13 @@ class DirectorySecrets:
         Args:
             path: A path to directory containing secrets as files.
         """
-        return cls(path)
+        return cls(path, None, None)
 
     @classmethod
     def from_path_in_env(
-        cls, env_name: str, default: str | Path | None
+        cls,
+        env_name: str,
+        default: str | Path | None = None,
     ) -> DirectorySecrets:
         """
         Get the path from the environment variable *env_name* and then load the
@@ -198,7 +201,7 @@ class DirectorySecrets:
 
             default: The default path to load from.
         """
-        return cls(default, env_name)
+        return cls(None, env_name, default)
 
     def secret(
         self,
@@ -207,33 +210,47 @@ class DirectorySecrets:
         name: str | None = None,
         help: str | None = None,
     ) -> Any:
+        """
+        Declare a secret on an `environ.config`-decorated class.
+        """
         return attr.ib(
             default=default,
             metadata={
-                CNF_KEY: _ConfigEntry(name, default, None, self._get, help)
+                CNF_KEY: _ConfigEntry(name, default, None, self._get, help),
+                CNF_DIR_SECRET_KEY: _DirectoryConfig(self.secrets_dir),
             },
             converter=converter,
         )
 
     def _get(self, environ, metadata, prefix, name) -> _SecretStr:
+        # Delayed loading.
+        if self.secrets_dir is None and self._env_name is not None:
+            log.debug("looking for env var '%s'.", self._env_name)
+            self.secrets_dir = environ.get(self._env_name, self._env_default)
+
         ce = metadata[CNF_KEY]
-        # conventions for file naming might be different
-        # than for environment variables, so we don't call .upper()
-        filename = ce.name or "_".join((*prefix[1:], name))
+        dc = metadata[CNF_DIR_SECRET_KEY]
 
-        # Looking up None in os.environ is an error.
-        if self._env_name:
-            secrets_dir = environ.get(self._env_name, self.secrets_dir)
-        else:
-            secrets_dir = self.secrets_dir
+        var = ce.name if ce.name is not None else "_".join((*prefix[1:], name))
 
-        secret_path = Path(secrets_dir) / filename
-        log.debug("looking for secret in file '%s'.", secret_path)
-
+        secret_path = Path(dc.secrets_dir) / var
         try:
-            return _SecretStr(secret_path.read_text())
-        except FileOpenError:
-            return _get_default_secret(filename, ce.default)
+            log.debug("looking for secret in '%s'.", secret_path)
+            with secret_path.open() as f:
+                val = f.read()
+
+            return _SecretStr(val)
+        except FileNotFoundError:
+            return _get_default_secret(var, ce.default)
+
+
+# Add the new config key for directory secrets
+CNF_DIR_SECRET_KEY = CNF_KEY + "_dir_secret"
+
+
+@attr.s
+class _DirectoryConfig:
+    secrets_dir: str | Path = attr.ib()
 
 
 @attr.s
