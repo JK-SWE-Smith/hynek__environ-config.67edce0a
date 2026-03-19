@@ -61,8 +61,6 @@ def __getattr__(name: str) -> str:
         stacklevel=2,
     )
 
-    meta = metadata("environ-config")
-
     if name == "__uri__":
         return meta["Project-URL"].split(" ", 1)[-1]
 
