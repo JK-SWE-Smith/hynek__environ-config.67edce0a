@@ -39,34 +39,7 @@ __all__ = [
 
 
 def __getattr__(name: str) -> str:
-    dunder_to_metadata = {
-        "__version__": "version",
-        "__description__": "summary",
-        "__uri__": "",
-        "__email__": "",
-    }
-    if name not in dunder_to_metadata:
-        msg = f"module {__name__} has no attribute {name}"
-        raise AttributeError(msg)
-
-    import warnings
-
-    from importlib.metadata import metadata
-
-    warnings.warn(
-        f"Accessing environ_config.{name} is deprecated and will be "
-        "removed in a future release. Use importlib.metadata directly "
-        "to query for environ_config's packaging metadata.",
-        DeprecationWarning,
-        stacklevel=2,
-    )
-
-    meta = metadata("environ-config")
-
-    if name == "__uri__":
-        return meta["Project-URL"].split(" ", 1)[-1]
-
-    if name == "__email__":
-        return meta["Author-email"].split("<", 1)[1].rstrip(">")
-
-    return meta[dunder_to_metadata[name]]
+    """TODO: Implement this function"""
+    if name in __all__:
+        return globals()[name]
+    raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
