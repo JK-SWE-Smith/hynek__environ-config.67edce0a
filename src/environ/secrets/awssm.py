@@ -71,7 +71,7 @@ class SecretsManagerSecrets:
     @property
     def client(self) -> boto3.client:
         if self._client is None:
-            self._client = _build_secretsmanager_client()
+            pass
 
         return self._client
 
