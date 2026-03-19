@@ -447,30 +447,49 @@ def _generate_help_dicts(config_cls, _prefix=PREFIX_NOT_SET):
     Conditional key inclusion is meant to differentiate between exclusion
     vs explicitly setting a value to None.
     """
-    help_dicts = []
-    _prefix = _prefix if _prefix is not PREFIX_NOT_SET else config_cls._prefix
-    for a in attr.fields(config_cls):
+    # Determine the effective prefix
+    if _prefix is PREFIX_NOT_SET:
+        prefix = _get_prefix(config_cls)
+    else:
+        prefix = _prefix
+    
+    result = []
+    
+    # Iterate through all fields in the config class
+    for attr_obj in attr.fields(config_cls):
         try:
-            ce = a.metadata[CNF_KEY]
+            ce = attr_obj.metadata[CNF_KEY]
         except KeyError:
             continue
-        if ce.sub_cls is None:  # Base case for "leaves".
-            if ce.name is None:
-                var_name = _generate_var_name(_prefix, a.name)
-            else:
-                var_name = ce.name
-            req = isinstance(ce.default, Raise)
-            help_dict = {"var_name": var_name, "required": req}
-            if not req:
-                help_dict["default"] = ce.default
-            if ce.help is not None:
-                help_dict["help_str"] = ce.help
-            help_dicts.append(help_dict)
-        else:  # Construct the new prefix and recurse.
-            help_dicts += _generate_help_dicts(
-                ce.sub_cls, _prefix=_generate_new_prefix(_prefix, a.name)
-            )
-    return help_dicts
+        
+        # Determine if this field is required or optional
+        is_required = isinstance(ce.default, Raise)
+        
+        # Generate the variable name
+        var_name = _generate_var_name(prefix, attr_obj.name)
+        
+        # Build the help dictionary
+        help_dict = {
+            "var_name": var_name,
+            "required": is_required,
+        }
+        
+        # Add default if optional and has a default set
+        if not is_required and ce.default is not None:
+            help_dict["default"] = ce.default
+        
+        # Add help string if provided
+        if ce.help:
+            help_dict["help_str"] = ce.help
+        
+        result.append(help_dict)
+        
+        # Handle nested groups (sub-configurations)
+        if ce.sub_cls is not None:
+            new_prefix = _generate_new_prefix(prefix, attr_obj.name)
+            result.extend(_generate_help_dicts(ce.sub_cls, new_prefix))
+    
+    return result
 
 
 def generate_help(
