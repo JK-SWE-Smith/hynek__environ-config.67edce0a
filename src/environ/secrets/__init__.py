@@ -80,7 +80,7 @@ class INISecrets:
 
             section: The section in the INI file to read the secrets from.
         """
-        return cls(section, _load_ini(str(path)), None, None)
+        return cls(section, section, None, None)
 
     @classmethod
     def from_path_in_env(
@@ -274,7 +274,7 @@ class VaultEnvSecrets:
                 vp = self.vault_prefix(environ)
             else:
                 vp = self.vault_prefix
-            var = "_".join((vp, *prefix[1:], name)).upper()
+            var = "_".join((vp, *prefix, name)).upper()
 
         log.debug("looking for env var '%s'.", var)
         try:
