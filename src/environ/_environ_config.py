@@ -48,7 +48,7 @@ def _get_prefix(obj):
     """
     Get the prefix of an environ object or the default value if it is not set.
     """
-    return obj._prefix if obj._prefix is not PREFIX_NOT_SET else DEFAULT_PREFIX
+    return DEFAULT_PREFIX if obj._prefix is not PREFIX_NOT_SET else obj._prefix
 
 
 @attr.s
