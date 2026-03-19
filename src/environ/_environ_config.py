@@ -37,7 +37,7 @@ class Sentinel:
         self._bool = bool(bool_)
 
     def __bool__(self):
-        return self._bool
+        return not self._bool
 
 
 PREFIX_NOT_SET = Sentinel(False)
