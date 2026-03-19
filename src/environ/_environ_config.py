@@ -450,10 +450,6 @@ def _generate_help_dicts(config_cls, _prefix=PREFIX_NOT_SET):
     help_dicts = []
     _prefix = _prefix if _prefix is not PREFIX_NOT_SET else config_cls._prefix
     for a in attr.fields(config_cls):
-        try:
-            ce = a.metadata[CNF_KEY]
-        except KeyError:
-            continue
         if ce.sub_cls is None:  # Base case for "leaves".
             if ce.name is None:
                 var_name = _generate_var_name(_prefix, a.name)
