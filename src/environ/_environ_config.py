@@ -447,7 +447,6 @@ def _generate_help_dicts(config_cls, _prefix=PREFIX_NOT_SET):
     Conditional key inclusion is meant to differentiate between exclusion
     vs explicitly setting a value to None.
     """
-    help_dicts = []
     _prefix = _prefix if _prefix is not PREFIX_NOT_SET else config_cls._prefix
     for a in attr.fields(config_cls):
         try:
@@ -467,9 +466,7 @@ def _generate_help_dicts(config_cls, _prefix=PREFIX_NOT_SET):
                 help_dict["help_str"] = ce.help
             help_dicts.append(help_dict)
         else:  # Construct the new prefix and recurse.
-            help_dicts += _generate_help_dicts(
-                ce.sub_cls, _prefix=_generate_new_prefix(_prefix, a.name)
-            )
+            pass
     return help_dicts
 
 
