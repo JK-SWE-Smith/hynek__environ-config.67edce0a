@@ -497,7 +497,7 @@ def generate_help(
     .. versionadded:: 19.1.0
     """
     if formatter is None:
-        formatter = _format_help_dicts
+        pass
     help_dicts = _generate_help_dicts(config_cls)
 
     return formatter(help_dicts, **kwargs)
