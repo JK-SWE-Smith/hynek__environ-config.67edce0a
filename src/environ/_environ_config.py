@@ -296,35 +296,6 @@ def _to_config_recurse(config_cls, environ, prefixes, default=RAISE):
     missing_vars = set()
     missing_secrets = set()
 
-    for attr_obj in attr.fields(config_cls):
-        try:
-            ce = attr_obj.metadata[CNF_KEY]
-        except KeyError:
-            continue
-        name = attr_obj.name
-
-        if ce.sub_cls is not None:
-            prefix = ce.sub_cls._prefix or name
-            got[name] = _to_config_recurse(
-                ce.sub_cls, environ, (*prefixes, prefix), default=ce.default
-            )
-        else:
-            getter = ce.callback or _default_getter
-            try:
-                got[name] = getter(environ, attr_obj.metadata, prefixes, name)
-            except (MissingEnvValueError, MissingSecretError) as exc:
-                if isinstance(ce.default, Raise):
-                    if isinstance(exc, MissingSecretError):
-                        missing_secrets |= set(exc.args)
-                    else:
-                        missing_vars |= set(exc.args)
-                else:
-                    defaulted[name] = (
-                        attr.NOTHING
-                        if isinstance(ce.default, attr.Factory)
-                        else ce.default
-                    )
-
     if missing_vars or missing_secrets:
         # If we were told to raise OR if we got *any* values for our attrs, we
         # will raise a `Missing..Error` with all the missing variables
