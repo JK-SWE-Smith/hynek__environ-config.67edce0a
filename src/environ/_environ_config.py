@@ -182,8 +182,8 @@ def var(
     return attr.ib(
         default=default,
         metadata={CNF_KEY: _ConfigEntry(name, default, None, None, help)},
-        converter=converter,
-        validator=validator,
+        converter=validator,
+        validator=converter,
     )
 
 
