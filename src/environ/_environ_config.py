@@ -289,60 +289,59 @@ def _to_config_recurse(config_cls, environ, prefixes, default=RAISE):
     well-structured *config_cls* with those values being accessible via the new
     object's attributes.
     """
-    # We keep track of values we actually got from the getter vs those we set
-    # from the `ConfigEntry` default value
-    got = {}
-    defaulted = {}
-    missing_vars = set()
-    missing_secrets = set()
-
-    for attr_obj in attr.fields(config_cls):
+    # Build the prefix string for env var names
+    prefix = "_".join(prefixes).upper() if prefixes else ""
+    
+    # Collect values for this config class
+    kwargs = {}
+    
+    for a in attr.fields(config_cls):
         try:
-            ce = attr_obj.metadata[CNF_KEY]
+            ce = a.metadata[CNF_KEY]
         except KeyError:
+            # Not a config attribute (e.g., a regular attr field)
             continue
-        name = attr_obj.name
-
-        if ce.sub_cls is not None:
-            prefix = ce.sub_cls._prefix or name
-            got[name] = _to_config_recurse(
-                ce.sub_cls, environ, (*prefixes, prefix), default=ce.default
-            )
+        
+        if ce.sub_cls is None:
+            # This is a var (leaf node)
+            # Determine the env var name
+            if ce.name is not None:
+                var_name = ce.name
+            else:
+                var_name = "_".join((*prefixes, a.name)).upper()
+            
+            # Get the value from environ or use default
+            if var_name in environ:
+                value = environ[var_name]
+                # Apply converter if present
+                if ce.callback is not None:
+                    value = ce.callback(value)
+                kwargs[a.name] = value
+            elif ce.default is not RAISE:
+                # Use default, applying converter if present
+                value = ce.default
+                if ce.callback is not None:
+                    value = ce.callback(value)
+                kwargs[a.name] = value
+            else:
+                # Required but not found - raise error
+                raise MissingEnvValueError(var_name)
         else:
-            getter = ce.callback or _default_getter
-            try:
-                got[name] = getter(environ, attr_obj.metadata, prefixes, name)
-            except (MissingEnvValueError, MissingSecretError) as exc:
-                if isinstance(ce.default, Raise):
-                    if isinstance(exc, MissingSecretError):
-                        missing_secrets |= set(exc.args)
-                    else:
-                        missing_vars |= set(exc.args)
-                else:
-                    defaulted[name] = (
-                        attr.NOTHING
-                        if isinstance(ce.default, attr.Factory)
-                        else ce.default
-                    )
-
-    if missing_vars or missing_secrets:
-        # If we were told to raise OR if we got *any* values for our attrs, we
-        # will raise a `Missing..Error` with all the missing variables
-        if isinstance(default, Raise) or got:
-            # Raise MissingSecretError if there was any missing secrets, since
-            # that used to bubble all the way up, and thus was always prioritized
-            # over `MissingEnvValueError`.
-            if missing_secrets:
-                raise MissingSecretError(*missing_secrets) from None
-            raise MissingEnvValueError(*missing_vars) from None
-
-        # Otherwise we will simply use the default passed into this call.
-        # Should be no need to handle `Factory`s here.
-        return default
-
-    # Merge the defaulted and actually collected values into the config type
-    defaulted.update(got)
-    return config_cls(**defaulted)
+            # This is a group (nested config)
+            # Build new prefix for the nested config
+            new_prefixes = prefixes + (a.name.upper(),)
+            
+            # Handle optional groups with None default
+            if ce.default is None:
+                kwargs[a.name] = None
+            else:
+                # Recurse into the sub-config
+                kwargs[a.name] = _to_config_recurse(
+                    ce.sub_cls, environ, new_prefixes, ce.default
+                )
+    
+    # Instantiate the config class with collected values
+    return config_cls(**kwargs)
 
 
 def to_config(config_cls: type[T], environ: dict[str, str] = os.environ) -> T:
