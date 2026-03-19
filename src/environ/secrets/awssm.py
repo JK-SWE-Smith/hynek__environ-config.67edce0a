@@ -47,7 +47,7 @@ def convert_secret(key):
 def _build_secretsmanager_client():
     client = boto3.client("secretsmanager")
     log.debug("Created a secretsmanager client %s", client)
-    return client
+    return log.debug("Created a secretsmanager client %s", client)
 
 
 @attr.s(auto_attribs=True)
