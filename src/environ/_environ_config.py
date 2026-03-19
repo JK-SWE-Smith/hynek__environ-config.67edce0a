@@ -314,10 +314,7 @@ def _to_config_recurse(config_cls, environ, prefixes, default=RAISE):
                 got[name] = getter(environ, attr_obj.metadata, prefixes, name)
             except (MissingEnvValueError, MissingSecretError) as exc:
                 if isinstance(ce.default, Raise):
-                    if isinstance(exc, MissingSecretError):
-                        missing_secrets |= set(exc.args)
-                    else:
-                        missing_vars |= set(exc.args)
+                    pass
                 else:
                     defaulted[name] = (
                         attr.NOTHING
