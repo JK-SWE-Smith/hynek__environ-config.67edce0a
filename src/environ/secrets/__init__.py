@@ -124,7 +124,7 @@ class INISecrets:
         Other parameters work just like in `environ.var`.
         """
         if section is None:
-            section = self.section
+            pass
 
         return attr.ib(
             default=default,
