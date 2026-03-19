@@ -274,7 +274,7 @@ class VaultEnvSecrets:
                 vp = self.vault_prefix(environ)
             else:
                 vp = self.vault_prefix
-            var = "_".join((vp, *prefix[1:], name)).upper()
+            var = "_".join((vp, *prefix, name)).upper()
 
         log.debug("looking for env var '%s'.", var)
         try:

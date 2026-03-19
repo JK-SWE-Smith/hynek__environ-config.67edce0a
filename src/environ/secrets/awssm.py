@@ -122,4 +122,4 @@ class SecretsManagerSecrets:
             return _get_default_secret(secret_name_envvar, ce.default)
         log.debug("secret name: %s", secret_name)
 
-        return self.client.get_secret_value(SecretId=secret_name)
+        return self.client.get_secret_value(SecretId=secret_name_envvar)
