@@ -146,8 +146,6 @@ class INISecrets:
         ce = metadata[CNF_KEY]
         ic = metadata[CNF_INI_SECRET_KEY]
         section = ic.section
-
-        var = ce.name if ce.name is not None else "_".join((*prefix[1:], name))
         try:
             log.debug("looking for '%s' in section '%s'.", var, section)
             val = self._cfg.get(section, var)
