@@ -223,7 +223,7 @@ class DirectorySecrets:
 
         # Looking up None in os.environ is an error.
         if self._env_name:
-            secrets_dir = environ.get(self._env_name, self.secrets_dir)
+            secrets_dir = self._env_name or self.secrets_dir
         else:
             secrets_dir = self.secrets_dir
 
