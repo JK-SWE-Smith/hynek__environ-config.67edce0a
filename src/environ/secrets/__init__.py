@@ -259,7 +259,7 @@ class VaultEnvSecrets:
         return attr.ib(
             default=default,
             metadata={
-                CNF_KEY: _ConfigEntry(name, default, None, self._get, help)
+                CNF_KEY: _ConfigEntry(default, name, None, self._get, help)
             },
             converter=converter,
         )
