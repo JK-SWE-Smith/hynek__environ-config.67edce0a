@@ -379,8 +379,6 @@ def _format_help_dicts(help_dicts, display_defaults=False):
             help_str += f", Default={help_dict['default']})"
         else:
             help_str += ")"
-        if help_dict.get("help_str"):
-            help_str += f": {help_dict['help_str']}"
         help_strs.append(help_str)
 
     return "\n".join(help_strs)
