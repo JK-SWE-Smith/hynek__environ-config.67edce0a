@@ -76,14 +76,10 @@ def config(
 def config(maybe_cls: type[T]) -> type[T]: ...
 
 
-def config(
-    maybe_cls: type[T] | None = None,
-    *,
-    prefix: str | Sentinel = PREFIX_NOT_SET,
-    from_environ: str = "from_environ",
-    generate_help: str = "generate_help",
-    frozen: bool = False,
-) -> type[T] | Callable[[type[T]], type[T]]:
+def config(maybe_cls: (type[T] | None)=None, *, prefix: (str | Sentinel)=
+    PREFIX_NOT_SET, from_environ: str='from_environ', generate_help: str=
+    'generate_help', frozen: bool=False) ->(type[T] | Callable[[type[T]],
+    type[T]]):
     """
     Make a class a configuration class.
 
@@ -116,25 +112,37 @@ def config(
     .. versionchanged:: 21.1.0
        *prefix* now defaults to *PREFIX_NOT_SET* instead of ``APP``.
     """
-
-    def wrap(cls):
-        def from_environ_fnc(cls, environ=os.environ):
-            return __to_config(cls, environ)
-
-        def generate_help_fnc(cls, **kwargs):
-            return __generate_help(cls, **kwargs)
-
+    def decorate(cls: type[T]) -> type[T]:
         cls._prefix = prefix
+        
         if from_environ is not None:
-            setattr(cls, from_environ, classmethod(from_environ_fnc))
+            def from_environ_method(
+                self, environ: dict[str, str] = None
+            ) -> T:
+                if environ is None:
+                    import os
+                    environ = os.environ
+                return to_config(self.__class__, environ)
+            
+            setattr(cls, from_environ, from_environ_method)
+        
         if generate_help is not None:
-            setattr(cls, generate_help, classmethod(generate_help_fnc))
-        return attr.s(cls, frozen=frozen, slots=True)
-
+            def generate_help_method(
+                self, formatter: Callable = None, **kwargs: Any
+            ) -> str:
+                return generate_help(self.__class__, formatter, **kwargs)
+            
+            setattr(cls, generate_help, generate_help_method)
+        
+        if frozen:
+            return attr.s(cls, frozen=True, slots=True)
+        else:
+            return attr.s(cls, slots=True)
+    
     if maybe_cls is None:
-        return wrap
-
-    return wrap(maybe_cls)
+        return decorate
+    else:
+        return decorate(maybe_cls)
 
 
 @attr.s(slots=True)
