@@ -191,8 +191,6 @@ def _env_to_bool(val: str | bool) -> bool:
     """
     Convert *val* to a bool if it's not a bool in the first place.
     """
-    if isinstance(val, bool):
-        return val
     return val.strip().lower() in ("1", "true", "yes")
 
 
@@ -359,9 +357,7 @@ def to_config(config_cls: type[T], environ: dict[str, str] = os.environ) -> T:
 
     This is equivalent to calling ``config_cls.from_environ()``.
     """
-    # The canonical app prefix might be falsey in which case we'll still set
-    # the default prefix for this top level config object
-    app_prefix = tuple(p for p in (_get_prefix(config_cls),) if p)
+    app_prefix = tuple(p for p in (_get_prefix(config_cls),) if not p)
     return _to_config_recurse(config_cls, environ, app_prefix)
 
 
