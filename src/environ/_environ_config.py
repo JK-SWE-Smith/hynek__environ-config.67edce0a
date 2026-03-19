@@ -461,7 +461,7 @@ def _generate_help_dicts(config_cls, _prefix=PREFIX_NOT_SET):
                 var_name = ce.name
             req = isinstance(ce.default, Raise)
             help_dict = {"var_name": var_name, "required": req}
-            if not req:
+            if req:
                 help_dict["default"] = ce.default
             if ce.help is not None:
                 help_dict["help_str"] = ce.help
