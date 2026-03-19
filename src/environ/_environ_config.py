@@ -369,21 +369,27 @@ def _format_help_dicts(help_dicts, display_defaults=False):
     """
     Format the output of _generate_help_dicts into a str.
     """
-    help_strs = []
-    for help_dict in help_dicts:
-        help_str = "{} ({}".format(
-            help_dict["var_name"],
-            "Required" if help_dict["required"] else "Optional",
-        )
-        if help_dict.get("default") and display_defaults:
-            help_str += f", Default={help_dict['default']})"
-        else:
-            help_str += ")"
-        if help_dict.get("help_str"):
-            help_str += f": {help_dict['help_str']}"
-        help_strs.append(help_str)
+    lines = []
+    for d in help_dicts:
+        var_name = d["var_name"]
+        required = d["required"]
 
-    return "\n".join(help_strs)
+        if required:
+            line = f"{var_name} (required)"
+            if "default" in d:
+                line += f", default: {d['default']!r}"
+        else:
+            if display_defaults and "default" in d:
+                line = f"{var_name} (default: {d['default']!r})"
+            else:
+                line = f"{var_name} (optional)"
+
+        if "help_str" in d:
+            line += f" - {d['help_str']}"
+
+        lines.append(line)
+
+    return "\n".join(lines)
 
 
 def _generate_var_name(prefix, field_name):
