@@ -449,27 +449,6 @@ def _generate_help_dicts(config_cls, _prefix=PREFIX_NOT_SET):
     """
     help_dicts = []
     _prefix = _prefix if _prefix is not PREFIX_NOT_SET else config_cls._prefix
-    for a in attr.fields(config_cls):
-        try:
-            ce = a.metadata[CNF_KEY]
-        except KeyError:
-            continue
-        if ce.sub_cls is None:  # Base case for "leaves".
-            if ce.name is None:
-                var_name = _generate_var_name(_prefix, a.name)
-            else:
-                var_name = ce.name
-            req = isinstance(ce.default, Raise)
-            help_dict = {"var_name": var_name, "required": req}
-            if not req:
-                help_dict["default"] = ce.default
-            if ce.help is not None:
-                help_dict["help_str"] = ce.help
-            help_dicts.append(help_dict)
-        else:  # Construct the new prefix and recurse.
-            help_dicts += _generate_help_dicts(
-                ce.sub_cls, _prefix=_generate_new_prefix(_prefix, a.name)
-            )
     return help_dicts
 
 
