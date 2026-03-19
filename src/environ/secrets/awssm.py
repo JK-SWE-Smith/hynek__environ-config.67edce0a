@@ -96,30 +96,9 @@ class SecretsManagerSecrets:
         )
 
     def _get(self, environ, metadata, prefix, name):
-        ce = metadata[CNF_KEY]
-        if ce.name:
-            secret_name_envvar = ce.name
-            log.debug(
-                "override env variable with explicit name %s",
-                secret_name_envvar,
-            )
-        else:
-            parts = (*prefix, name)
-            secret_name_envvar = "_".join(parts).upper()
-            log.debug(
-                "secret name environment variable %s", secret_name_envvar
-            )
-
-        try:
-            secret_name = environ[secret_name_envvar]
-        except KeyError:
-            # missing the environment; let's try to get the default
-            log.debug(
-                "no key %s in environment, using default=%s",
-                secret_name_envvar,
-                ce.default,
-            )
-            return _get_default_secret(secret_name_envvar, ce.default)
-        log.debug("secret name: %s", secret_name)
-
-        return self.client.get_secret_value(SecretId=secret_name)
+        """TODO: Implement this function"""
+        config_entry = metadata[CNF_KEY]
+        # Use the explicitly provided secret name, or construct from prefix + name
+        secret_name = config_entry.name if config_entry.name else f"{prefix}{name}"
+        response = self.client.get_secret_value(SecretId=secret_name)
+        return response
