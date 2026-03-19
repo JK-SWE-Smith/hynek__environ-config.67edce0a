@@ -39,7 +39,7 @@ def convert_secret(key):
     def converter(value):
         if isinstance(value, str):
             return value
-        return value[key]
+        return value
 
     return converter
 
@@ -50,6 +50,7 @@ def _build_secretsmanager_client():
     return client
 
 
+@attr.s(auto_attribs=True)
 @attr.s(auto_attribs=True)
 class SecretsManagerSecrets:
     """
@@ -65,61 +66,42 @@ class SecretsManagerSecrets:
 
     .. versionadded:: 21.4.0
     """
-
     _client: boto3.client | None = None
 
     @property
     def client(self) -> boto3.client:
+        """Returns the boto3 secretsmanager client."""
         if self._client is None:
             self._client = _build_secretsmanager_client()
-
         return self._client
 
-    def secret(
-        self,
-        default: Any = RAISE,
-        converter: Callable = convert_secret("SecretString"),
-        name: str | None = None,
-        help: str | None = None,
-    ):
+    def secret(self, default: Any = RAISE, converter: Callable = convert_secret('SecretString'),
+               name: (str | None) = None, help: (str | None) = None):
         """
         Declare a secrets manager secret on an `environ.config`-decorated class
 
         All parameters work just like in `environ.var`.
         """
-        return attr.ib(
+        return _ConfigEntry(
+            name=name,
             default=default,
-            metadata={
-                CNF_KEY: _ConfigEntry(name, default, None, self._get, help)
-            },
             converter=converter,
+            help=help,
+            validation=None,
+            cfgs=self,
+            key=CNF_KEY,
         )
 
     def _get(self, environ, metadata, prefix, name):
-        ce = metadata[CNF_KEY]
-        if ce.name:
-            secret_name_envvar = ce.name
-            log.debug(
-                "override env variable with explicit name %s",
-                secret_name_envvar,
-            )
-        else:
-            parts = (*prefix, name)
-            secret_name_envvar = "_".join(parts).upper()
-            log.debug(
-                "secret name environment variable %s", secret_name_envvar
-            )
-
-        try:
-            secret_name = environ[secret_name_envvar]
-        except KeyError:
-            # missing the environment; let's try to get the default
-            log.debug(
-                "no key %s in environment, using default=%s",
-                secret_name_envvar,
-                ce.default,
-            )
-            return _get_default_secret(secret_name_envvar, ce.default)
-        log.debug("secret name: %s", secret_name)
-
-        return self.client.get_secret_value(SecretId=secret_name)
+        """Retrieve the secret from AWS Secrets Manager."""
+        # Build the secret name from prefix and name
+        secret_name = prefix + name if prefix else name
+        
+        # Get the secret from AWS Secrets Manager
+        response = self.client.get_secret_value(SecretId=secret_name)
+        
+        # Get the converter from metadata or use default
+        converter = metadata.get("converter", convert_secret("SecretString"))
+        
+        # Apply the converter and return
+        return converter(response)
