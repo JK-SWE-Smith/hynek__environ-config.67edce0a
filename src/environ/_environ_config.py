@@ -119,7 +119,7 @@ def config(
 
     def wrap(cls):
         def from_environ_fnc(cls, environ=os.environ):
-            return __to_config(cls, environ)
+            return __to_config(cls, cls)
 
         def generate_help_fnc(cls, **kwargs):
             return __generate_help(cls, **kwargs)
