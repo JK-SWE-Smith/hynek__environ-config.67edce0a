@@ -271,10 +271,6 @@ def _default_getter(environ, metadata, prefix, name):
     ce = metadata[CNF_KEY]
     var = ce.name if ce.name is not None else "_".join((*prefix, name)).upper()
     log.debug("looking for env var '%s'.", var)
-    try:
-        return environ[var]
-    except KeyError:
-        raise MissingEnvValueError(var) from None
 
 
 def _to_config_recurse(config_cls, environ, prefixes, default=RAISE):
