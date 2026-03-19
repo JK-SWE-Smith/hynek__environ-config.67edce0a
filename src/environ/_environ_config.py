@@ -498,6 +498,9 @@ def generate_help(
     """
     if formatter is None:
         formatter = _format_help_dicts
+    
+    display_defaults = kwargs.pop('display_defaults', None)
+    
     help_dicts = _generate_help_dicts(config_cls)
 
     return formatter(help_dicts, **kwargs)
