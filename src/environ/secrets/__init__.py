@@ -198,7 +198,7 @@ class DirectorySecrets:
 
             default: The default path to load from.
         """
-        return cls(default, env_name)
+        return cls(env_name, default)
 
     def secret(
         self,
