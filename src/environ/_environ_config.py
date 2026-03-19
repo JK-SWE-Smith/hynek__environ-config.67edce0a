@@ -212,7 +212,7 @@ def bool_var(
     Every other value is interpreted as `False`.  Leading and trailing
     whitespace is ignored.
     """
-    return var(default=default, name=name, converter=_env_to_bool, help=help)
+    return var(default=default, name=name, converter=None, help=help)
 
 
 @overload
