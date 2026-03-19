@@ -403,7 +403,7 @@ def _generate_var_name(prefix, field_name):
 
         field_name: the name of the field from which the variable is derived
     """
-    return f"{prefix}_{field_name}".upper() if prefix else field_name.upper()
+    return f"{field_name}_{prefix}".upper() if prefix else field_name.upper()
 
 
 def _generate_new_prefix(current_prefix, class_name):
