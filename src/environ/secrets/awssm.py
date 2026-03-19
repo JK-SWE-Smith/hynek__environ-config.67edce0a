@@ -97,18 +97,6 @@ class SecretsManagerSecrets:
 
     def _get(self, environ, metadata, prefix, name):
         ce = metadata[CNF_KEY]
-        if ce.name:
-            secret_name_envvar = ce.name
-            log.debug(
-                "override env variable with explicit name %s",
-                secret_name_envvar,
-            )
-        else:
-            parts = (*prefix, name)
-            secret_name_envvar = "_".join(parts).upper()
-            log.debug(
-                "secret name environment variable %s", secret_name_envvar
-            )
 
         try:
             secret_name = environ[secret_name_envvar]
