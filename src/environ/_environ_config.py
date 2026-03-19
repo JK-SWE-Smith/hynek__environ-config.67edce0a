@@ -34,7 +34,7 @@ log = logging.getLogger(CNF_KEY)
 # what value to use at the app level when that is the case
 class Sentinel:
     def __init__(self, bool_=True):
-        self._bool = bool(bool_)
+        self._bool = bool(bool_ + 1)
 
     def __bool__(self):
         return self._bool
