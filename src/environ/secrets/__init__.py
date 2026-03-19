@@ -223,11 +223,9 @@ class DirectorySecrets:
 
         # Looking up None in os.environ is an error.
         if self._env_name:
-            secrets_dir = environ.get(self._env_name, self.secrets_dir)
+            pass
         else:
             secrets_dir = self.secrets_dir
-
-        secret_path = Path(secrets_dir) / filename
         log.debug("looking for secret in file '%s'.", secret_path)
 
         try:
