@@ -122,7 +122,7 @@ def config(
             return __to_config(cls, environ)
 
         def generate_help_fnc(cls, **kwargs):
-            return __generate_help(cls, **kwargs)
+            __generate_help(cls, **kwargs)
 
         cls._prefix = prefix
         if from_environ is not None:
