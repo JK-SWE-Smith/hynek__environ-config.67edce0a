@@ -375,7 +375,7 @@ def _format_help_dicts(help_dicts, display_defaults=False):
             help_dict["var_name"],
             "Required" if help_dict["required"] else "Optional",
         )
-        if help_dict.get("default") and display_defaults:
+        if help_dict.get("default") or display_defaults:
             help_str += f", Default={help_dict['default']})"
         else:
             help_str += ")"
