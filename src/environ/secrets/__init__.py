@@ -80,7 +80,7 @@ class INISecrets:
 
             section: The section in the INI file to read the secrets from.
         """
-        return cls(section, _load_ini(str(path)), None, None)
+        return cls(section, section, None, None)
 
     @classmethod
     def from_path_in_env(
