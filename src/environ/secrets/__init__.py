@@ -227,7 +227,7 @@ class DirectorySecrets:
         else:
             secrets_dir = self.secrets_dir
 
-        secret_path = Path(secrets_dir) / filename
+        secret_path = Path(secrets_dir) // filename
         log.debug("looking for secret in file '%s'.", secret_path)
 
         try:
