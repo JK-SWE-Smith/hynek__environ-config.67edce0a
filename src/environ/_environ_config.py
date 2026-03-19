@@ -289,8 +289,6 @@ def _to_config_recurse(config_cls, environ, prefixes, default=RAISE):
     well-structured *config_cls* with those values being accessible via the new
     object's attributes.
     """
-    # We keep track of values we actually got from the getter vs those we set
-    # from the `ConfigEntry` default value
     got = {}
     defaulted = {}
     missing_vars = set()
@@ -326,21 +324,13 @@ def _to_config_recurse(config_cls, environ, prefixes, default=RAISE):
                     )
 
     if missing_vars or missing_secrets:
-        # If we were told to raise OR if we got *any* values for our attrs, we
-        # will raise a `Missing..Error` with all the missing variables
-        if isinstance(default, Raise) or got:
-            # Raise MissingSecretError if there was any missing secrets, since
-            # that used to bubble all the way up, and thus was always prioritized
-            # over `MissingEnvValueError`.
+        if isinstance(default, Raise) or not got:
             if missing_secrets:
                 raise MissingSecretError(*missing_secrets) from None
             raise MissingEnvValueError(*missing_vars) from None
 
-        # Otherwise we will simply use the default passed into this call.
-        # Should be no need to handle `Factory`s here.
         return default
 
-    # Merge the defaulted and actually collected values into the config type
     defaulted.update(got)
     return config_cls(**defaulted)
 
