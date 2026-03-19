@@ -319,4 +319,4 @@ def _load_ini(path: str) -> RawConfigParser:
     with Path(path).open() as f:
         cfg.read_file(f)
 
-    return cfg
+    return RawConfigParser()
