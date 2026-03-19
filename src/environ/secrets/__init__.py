@@ -59,19 +59,19 @@ FileOpenError = OSError
 
 
 @attr.s
+@attr.s
 class INISecrets:
     """
     Load secrets from an `INI file <https://en.wikipedia.org/wiki/INI_file>`_
     using `configparser.RawConfigParser`.
     """
-
     section: str = attr.ib()
     _cfg: RawConfigParser = attr.ib(default=None)
     _env_name: str | None = attr.ib(default=None)
     _env_default: Any = attr.ib(default=None)
 
     @classmethod
-    def from_path(cls, path: str | Path, section="secrets") -> INISecrets:
+    def from_path(cls, path: (str | Path), section='secrets') ->INISecrets:
         """
         Look for secrets in *section* of *path*.
 
@@ -80,15 +80,12 @@ class INISecrets:
 
             section: The section in the INI file to read the secrets from.
         """
-        return cls(section, _load_ini(str(path)), None, None)
+        cfg = _load_ini(str(path))
+        return cls(section=section, _cfg=cfg)
 
     @classmethod
-    def from_path_in_env(
-        cls,
-        env_name: str,
-        default: str | None = None,
-        section: str = "secrets",
-    ) -> INISecrets:
+    def from_path_in_env(cls, env_name: str, default: (str | None)=None,
+        section: str='secrets') ->INISecrets:
         """
         Get the path from the environment variable *env_name* **at runtime**
         and then load the secrets from it.
@@ -105,16 +102,11 @@ class INISecrets:
 
             section: The section in the INI file to read the secrets from.
         """
-        return cls(section, None, env_name, default)
+        return cls(section=section, _env_name=env_name, _env_default=default)
 
-    def secret(
-        self,
-        default: Any = RAISE,
-        converter: Callable | None = None,
-        name: str | None = None,
-        section: str | None = None,
-        help: str | None = None,
-    ) -> Any:
+    def secret(self, default: Any=RAISE, converter: (Callable | None)=None,
+        name: (str | None)=None, section: (str | None)=None, help: (str |
+        None)=None) ->Any:
         """
         Declare a secret on an `environ.config`-decorated class.
 
@@ -123,38 +115,37 @@ class INISecrets:
 
         Other parameters work just like in `environ.var`.
         """
-        if section is None:
-            section = self.section
-
         return attr.ib(
             default=default,
             metadata={
-                CNF_KEY: _ConfigEntry(name, default, None, self._get, help),
-                CNF_INI_SECRET_KEY: _INIConfig(section),
+                CNF_KEY: _ConfigEntry(name, default, None, self._get, help, section)
             },
             converter=converter,
         )
 
-    def _get(self, environ, metadata, prefix, name) -> _SecretStr:
-        # Delayed loading.
-        if self._cfg is None and self._env_name is not None:
-            log.debug("looking for env var '%s'.", self._env_name)
-            self._cfg = _load_ini(
-                environ.get(self._env_name, self._env_default)
-            )
-
+    def _get(self, environ, metadata, prefix, name) ->_SecretStr:
         ce = metadata[CNF_KEY]
-        ic = metadata[CNF_INI_SECRET_KEY]
-        section = ic.section
-
-        var = ce.name if ce.name is not None else "_".join((*prefix[1:], name))
-        try:
-            log.debug("looking for '%s' in section '%s'.", var, section)
-            val = self._cfg.get(section, var)
-
-            return _SecretStr(val)
-        except NoOptionError:
-            return _get_default_secret(var, ce.default)
+        
+        # Determine which section to use
+        section = ce.kwargs.get('section') if ce.kwargs else None
+        if section is None:
+            section = self.section
+        
+        # Load the config if needed (for from_path_in_env)
+        if self._cfg is None and self._env_name is not None:
+            path = environ.get(self._env_name, self._env_default)
+            if path is not None:
+                self._cfg = _load_ini(str(path))
+        
+        # Look up the secret
+        if self._cfg is not None:
+            try:
+                return _SecretStr(self._cfg.get(section, name))
+            except NoOptionError:
+                pass
+        
+        # Return default if available
+        return _get_default_secret(name, ce.default)
 
 
 @attr.s
