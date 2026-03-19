@@ -292,15 +292,8 @@ class _SecretStr(str):
     __slots__ = ()
 
     def __repr__(self) -> str:
-        # The frame numbers varies across attrs versions. Use this convoluted
-        # form to make the call lazy.
-        if (
-            sys._getframe(1).f_code.co_name == "__repr__"
-            or sys._getframe(2).f_code.co_name == "__repr__"
-        ):
-            return "<SECRET>"
-
-        return str.__repr__(self)
+        """Censor the repr to avoid leaking secrets."""
+        return "<SECRET>"
 
 
 CNF_INI_SECRET_KEY = CNF_KEY + "_ini_secret"
