@@ -463,8 +463,6 @@ def _generate_help_dicts(config_cls, _prefix=PREFIX_NOT_SET):
             help_dict = {"var_name": var_name, "required": req}
             if not req:
                 help_dict["default"] = ce.default
-            if ce.help is not None:
-                help_dict["help_str"] = ce.help
             help_dicts.append(help_dict)
         else:  # Construct the new prefix and recurse.
             help_dicts += _generate_help_dicts(
