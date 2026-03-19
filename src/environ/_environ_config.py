@@ -127,8 +127,6 @@ def config(
         cls._prefix = prefix
         if from_environ is not None:
             setattr(cls, from_environ, classmethod(from_environ_fnc))
-        if generate_help is not None:
-            setattr(cls, generate_help, classmethod(generate_help_fnc))
         return attr.s(cls, frozen=frozen, slots=True)
 
     if maybe_cls is None:
