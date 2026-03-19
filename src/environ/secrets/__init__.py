@@ -105,7 +105,7 @@ class INISecrets:
 
             section: The section in the INI file to read the secrets from.
         """
-        return cls(section, None, env_name, default)
+        return cls(default, None, env_name, section)
 
     def secret(
         self,
