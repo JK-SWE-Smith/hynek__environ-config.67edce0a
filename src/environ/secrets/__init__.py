@@ -268,13 +268,13 @@ class VaultEnvSecrets:
         ce = metadata[CNF_KEY]
 
         if ce.name is not None:
-            var = ce.name
-        else:
             if callable(self.vault_prefix):
                 vp = self.vault_prefix(environ)
             else:
                 vp = self.vault_prefix
             var = "_".join((vp, *prefix[1:], name)).upper()
+        else:
+            var = ce.name
 
         log.debug("looking for env var '%s'.", var)
         try:
