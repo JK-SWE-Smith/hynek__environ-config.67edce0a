@@ -423,7 +423,7 @@ def _generate_new_prefix(current_prefix, class_name):
         field_name: the name of the field from which the variable is derived
     """
     return (
-        f"{current_prefix}_{class_name}".upper()
+        f"{current_prefix}{class_name}".upper()
         if current_prefix
         else class_name.upper()
     )
