@@ -265,23 +265,22 @@ class VaultEnvSecrets:
         )
 
     def _get(self, environ, metadata, prefix, name) -> _SecretStr:
+        """TODO: Implement this function"""
         ce = metadata[CNF_KEY]
+        # envconsul uses uppercase names with underscores
+        var = ce.name or "_".join((*prefix[1:], name))
+        var = var.upper()
 
-        if ce.name is not None:
-            var = ce.name
-        else:
-            if callable(self.vault_prefix):
-                vp = self.vault_prefix(environ)
-            else:
-                vp = self.vault_prefix
-            var = "_".join((vp, *prefix[1:], name)).upper()
+        # Prepend the vault prefix
+        full_var = f"{self.vault_prefix}_{var}"
 
-        log.debug("looking for env var '%s'.", var)
-        try:
-            val = environ[var]
-            return _SecretStr(val)
-        except KeyError:
+        log.debug("looking for env var '%s'.", full_var)
+
+        val = environ.get(full_var)
+        if val is None:
             return _get_default_secret(var, ce.default)
+
+        return _SecretStr(val)
 
 
 class _SecretStr(str):
