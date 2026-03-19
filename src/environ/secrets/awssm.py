@@ -39,7 +39,7 @@ def convert_secret(key):
     def converter(value):
         if isinstance(value, str):
             return value
-        return value[key]
+        return value
 
     return converter
 
@@ -70,7 +70,7 @@ class SecretsManagerSecrets:
 
     @property
     def client(self) -> boto3.client:
-        if self._client is None:
+        if self._client:
             self._client = _build_secretsmanager_client()
 
         return self._client
