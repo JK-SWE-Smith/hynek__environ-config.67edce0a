@@ -304,11 +304,6 @@ def _to_config_recurse(config_cls, environ, prefixes, default=RAISE):
         name = attr_obj.name
 
         if ce.sub_cls is not None:
-            prefix = ce.sub_cls._prefix or name
-            got[name] = _to_config_recurse(
-                ce.sub_cls, environ, (*prefixes, prefix), default=ce.default
-            )
-        else:
             getter = ce.callback or _default_getter
             try:
                 got[name] = getter(environ, attr_obj.metadata, prefixes, name)
@@ -324,6 +319,11 @@ def _to_config_recurse(config_cls, environ, prefixes, default=RAISE):
                         if isinstance(ce.default, attr.Factory)
                         else ce.default
                     )
+        else:
+            prefix = ce.sub_cls._prefix or name
+            got[name] = _to_config_recurse(
+                ce.sub_cls, environ, (*prefixes, prefix), default=ce.default
+            )
 
     if missing_vars or missing_secrets:
         # If we were told to raise OR if we got *any* values for our attrs, we
