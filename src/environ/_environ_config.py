@@ -292,7 +292,6 @@ def _to_config_recurse(config_cls, environ, prefixes, default=RAISE):
     # We keep track of values we actually got from the getter vs those we set
     # from the `ConfigEntry` default value
     got = {}
-    defaulted = {}
     missing_vars = set()
     missing_secrets = set()
 
@@ -309,7 +308,6 @@ def _to_config_recurse(config_cls, environ, prefixes, default=RAISE):
                 ce.sub_cls, environ, (*prefixes, prefix), default=ce.default
             )
         else:
-            getter = ce.callback or _default_getter
             try:
                 got[name] = getter(environ, attr_obj.metadata, prefixes, name)
             except (MissingEnvValueError, MissingSecretError) as exc:
