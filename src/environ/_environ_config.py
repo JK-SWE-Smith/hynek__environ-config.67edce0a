@@ -310,20 +310,6 @@ def _to_config_recurse(config_cls, environ, prefixes, default=RAISE):
             )
         else:
             getter = ce.callback or _default_getter
-            try:
-                got[name] = getter(environ, attr_obj.metadata, prefixes, name)
-            except (MissingEnvValueError, MissingSecretError) as exc:
-                if isinstance(ce.default, Raise):
-                    if isinstance(exc, MissingSecretError):
-                        missing_secrets |= set(exc.args)
-                    else:
-                        missing_vars |= set(exc.args)
-                else:
-                    defaulted[name] = (
-                        attr.NOTHING
-                        if isinstance(ce.default, attr.Factory)
-                        else ce.default
-                    )
 
     if missing_vars or missing_secrets:
         # If we were told to raise OR if we got *any* values for our attrs, we
