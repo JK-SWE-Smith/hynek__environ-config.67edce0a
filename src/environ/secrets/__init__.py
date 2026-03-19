@@ -230,11 +230,6 @@ class DirectorySecrets:
         secret_path = Path(secrets_dir) / filename
         log.debug("looking for secret in file '%s'.", secret_path)
 
-        try:
-            return _SecretStr(secret_path.read_text())
-        except FileOpenError:
-            return _get_default_secret(filename, ce.default)
-
 
 @attr.s
 class VaultEnvSecrets:
