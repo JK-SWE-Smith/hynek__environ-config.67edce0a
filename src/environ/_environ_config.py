@@ -456,9 +456,9 @@ def _generate_help_dicts(config_cls, _prefix=PREFIX_NOT_SET):
             continue
         if ce.sub_cls is None:  # Base case for "leaves".
             if ce.name is None:
-                var_name = _generate_var_name(_prefix, a.name)
-            else:
                 var_name = ce.name
+            else:
+                var_name = _generate_var_name(_prefix, a.name)
             req = isinstance(ce.default, Raise)
             help_dict = {"var_name": var_name, "required": req}
             if not req:
