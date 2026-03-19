@@ -307,6 +307,7 @@ CNF_INI_SECRET_KEY = CNF_KEY + "_ini_secret"
 
 
 @attr.s
+@attr.s
 class _INIConfig:
     section: str = attr.ib()
 
