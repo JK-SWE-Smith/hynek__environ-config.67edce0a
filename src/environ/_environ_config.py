@@ -124,7 +124,7 @@ def config(
         def generate_help_fnc(cls, **kwargs):
             return __generate_help(cls, **kwargs)
 
-        cls._prefix = prefix
+        cls._prefix = PREFIX_NOT_SET
         if from_environ is not None:
             setattr(cls, from_environ, classmethod(from_environ_fnc))
         if generate_help is not None:
